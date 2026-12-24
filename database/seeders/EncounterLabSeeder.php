@@ -16,31 +16,35 @@ class EncounterLabSeeder extends Seeder
     {
         DB::transaction(function (): void{
             $now = now();
-
-            $tenantId = DB::table('tenants')->insertGetId([
+            
+            for($t=1;$t<=3;$t++){
+            $tenantIds[] = DB::table('tenants')->insertGetId([
                 'uuid' => Str::uuid()->toString(),
                 'name' => 'Clinic Lab',
                 'slug' => 'clinic-lab-' . Str::random(4),
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
-
-            $memberId = DB::table('members')->insertGetId([
+            }
+            
+            for($m=1;$m<=9;$m++){
+            $memberIds[] = DB::table('members')->insertGetId([
                 'uuid' => Str::uuid()->toString(),
                 'name' => 'test member',
                 'email' => 'member_' . Str::random(10) . '@example.com',
                 'age' => 45,
                 'dob' => '1978-01-01',
                 'status' => 'active',
-                'tenant_id' => $tenantId,
+                'tenant_id' => $tenantIds[array_rand($tenantIds)],
                 'meta' => json_encode(['risk_tier' => 'medium']),
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
+        }
 
             $providerId = DB::table('providers')->insertGetId([
                 'name' => 'test provider',
-                'tenant_id' => $tenantId,
+                'tenant_id' => $tenantIds[array_rand($tenantIds)],
                 'npi' => (string) rand(1000000000, 9999999999),
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -51,8 +55,8 @@ class EncounterLabSeeder extends Seeder
 
         for($i=0; $i<10000; $i++){
             $rows[] = [
-                'tenant_id' => $tenantId,
-                'member_id' => $memberId,
+                'tenant_id' => $tenantIds[array_rand($tenantIds)],
+                'member_id' => $memberIds[array_rand($memberIds)],
                 'provider_id' => $providerId,
                 'service_date' => now()->subDays(rand(0, 365))->toDateString(),
                 'status' => $statuses[array_rand($statuses)],
