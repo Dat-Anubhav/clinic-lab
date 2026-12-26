@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('encounters', function (Blueprint $table) {
-            //
+            
+        $table->index(['tenant_id', 'status', 'service_date']);
         });
     }
 
@@ -22,7 +23,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('encounters', function (Blueprint $table) {
-            //
+            
+        $table->dropIndex(['tenant_id', 'status', 'service_date']);
         });
     }
 };
